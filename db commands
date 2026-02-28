@@ -1,0 +1,46 @@
+--docker compose exec postgres psql -U postgres -d appdb
+
+CREATE TABLE roles (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) UNIQUE NOT NULL
+);
+
+CREATE TABLE clients (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) UNIQUE NOT NULL,
+    api_key VARCHAR(255) UNIQUE NOT NULL,
+    role_id INTEGER REFERENCES roles(id)
+);
+
+CREATE TABLE projects (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    client_id INTEGER REFERENCES clients(id)
+);
+
+-- 1️⃣ Insert role
+INSERT INTO roles (name)
+VALUES ('admin')
+ON CONFLICT (name) DO NOTHING;
+
+-- 2️⃣ Insert client
+INSERT INTO clients (name, api_key, role_id)
+VALUES (
+    'test-client',
+    'super-secret-api-key',
+    (SELECT id FROM roles WHERE name = 'admin')
+)
+ON CONFLICT (name) DO NOTHING;
+
+-- 3️⃣ Insert projects
+INSERT INTO projects (name, client_id)
+VALUES
+(
+    'Project Alpha',
+    (SELECT id FROM clients WHERE name = 'test-client')
+),
+(
+    'Project Beta',
+    (SELECT id FROM clients WHERE name = 'test-client')
+)
+ON CONFLICT DO NOTHING;

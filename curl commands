@@ -1,0 +1,34 @@
+# LOGIN → Get access + refresh tokens
+curl -X POST http://localhost:8000/api/v1/auth/token \
+  -H "X-API-Key: super-secret-api-key"
+
+
+# GET PROJECTS (replace <ACCESS_TOKEN>)
+curl -X GET http://localhost:8000/api/v1/projects/ \
+  -H "Authorization: Bearer <ACCESS_TOKEN>"
+
+
+# REFRESH ACCESS TOKEN (replace <REFRESH_TOKEN>)
+curl -X POST http://localhost:8000/api/v1/auth/refresh \
+  -H "Content-Type: application/json" \
+  -d '{"refresh_token":"<REFRESH_TOKEN>"}'
+
+
+# TEST INVALID API KEY
+curl -X POST http://localhost:8000/api/v1/auth/token \
+  -H "X-API-Key: wrong-key"
+
+
+# TEST INVALID ACCESS TOKEN
+curl -X GET http://localhost:8000/api/v1/projects/ \
+  -H "Authorization: Bearer invalid-token"
+
+
+# TEST INVALID REFRESH TOKEN
+curl -X POST http://localhost:8000/api/v1/auth/refresh \
+  -H "Content-Type: application/json" \
+  -d '{"refresh_token":"invalid"}'
+
+
+# TEST WITHOUT AUTH HEADER
+curl -X GET http://localhost:8000/api/v1/projects/
